@@ -14,6 +14,7 @@ swiftc -O -swift-version 5 -target arm64-apple-macos14 Sources/main.swift -o bui
 swiftc -O -swift-version 5 -target x86_64-apple-macos14 Sources/main.swift -o build/FixLese-x86_64
 lipo -create build/FixLese-arm64 build/FixLese-x86_64 -output "$APP/Contents/MacOS/FixLese"
 rm build/FixLese-arm64 build/FixLese-x86_64
+cp Resources/AppIcon.icns "$APP/Contents/Resources/"   # regenerate with: swift scripts/make-icon.swift Resources
 
 cat > "$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -23,6 +24,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleDisplayName</key><string>Fix Lese</string>
   <key>CFBundleIdentifier</key><string>com.fixlese.app</string>
   <key>CFBundleExecutable</key><string>FixLese</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>
   <key>CFBundleVersion</key><string>1</string>

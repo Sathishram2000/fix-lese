@@ -2,6 +2,8 @@
 <p align="center"><img src="assets/images/hero.png" alt="Fix Lese: fix any text on your Mac with one shortcut" width="100%"></p>
 -->
 
+<p align="center"><img src="assets/images/logo.png" alt="Fix Lese logo: a white magic wand with sparkles on a blue-to-pink rounded tile" width="128"></p>
+
 <h1 align="center">Fix Lese</h1>
 
 <p align="center">
@@ -75,7 +77,7 @@ When you press the shortcut, Fix Lese copies your selection, shows the popup nex
 | Launch at login | `SMAppService.mainApp` |
 | AI | Claude Messages API over HTTPS (`URLSession`) |
 
-All of the code lives in [`Sources/main.swift`](Sources/main.swift).
+All of the code lives in [`Sources/main.swift`](Sources/main.swift). The app icon is drawn by [`scripts/make-icon.swift`](scripts/make-icon.swift).
 </details>
 
 ## Installation
