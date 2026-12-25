@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/images/popup.png" alt="The Fix Lese popup showing four options: Spell Fix, Formal Fix, Human Fix and Prompt Fix, each with a number key 1 to 4" width="420">
+  <img src="assets/images/popup.png" alt="The Fix Lese popup showing five options: Spell Fix, Formal Fix, Human Fix, Prompt Fix and Short Fix, each with a number key 1 to 5" width="420">
 </p>
 
 ---
@@ -44,6 +44,7 @@
 | **Formal Fix** | `2` | Rewrites the text in a polite, professional tone. |
 | **Human Fix** | `3` | Makes the text sound natural and warm, as if a person wrote it. |
 | **Prompt Fix** | `4` | Turns rough notes into a clear, structured prompt for an AI assistant. |
+| **Short Fix** | `5` | Cuts the text to about half the words while keeping every key point. |
 
 - **Works everywhere** you can select text: Mail, Slack, Notes, browsers, code editors.
 - **Native and lightweight**: a menu bar app with no window and no Dock icon, written in one Swift file with no dependencies.
@@ -56,7 +57,7 @@
 ## How it works
 
 <p align="center">
-  <img src="assets/images/workflow.svg" alt="Workflow in four steps: 1 select text in any Mac app, 2 press Control Option F to open the popup, 3 pick a fix by clicking or pressing 1 to 4, 4 the text is replaced with Claude's rewrite" width="100%">
+  <img src="assets/images/workflow.svg" alt="Workflow in four steps: 1 select text in any Mac app, 2 press Control Option F to open the popup, 3 pick a fix by clicking or pressing 1 to 5, 4 the text is replaced with Claude's rewrite" width="100%">
 </p>
 
 When you press the shortcut, Fix Lese copies your selection, shows the popup next to the cursor without taking focus from your app, sends the text and the chosen mode to the Claude API, then pastes the result over your selection.
@@ -126,7 +127,7 @@ cd fix-lese
 
 1. Select text in any app.
 2. Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>F</kbd> (Control + Option + F).
-3. Click a fix or press <kbd>1</kbd>–<kbd>4</kbd>. Press <kbd>Esc</kbd> or click outside to cancel.
+3. Click a fix or press <kbd>1</kbd>–<kbd>5</kbd>. Press <kbd>Esc</kbd> or click outside to cancel.
 
 Your selection is replaced with the rewritten text.
 

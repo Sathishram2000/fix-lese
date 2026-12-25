@@ -8,18 +8,19 @@ import Security
 // MARK: - Fix modes
 
 enum FixMode: Int, CaseIterable, Identifiable {
-    case spell, formal, human, prompt
+    case spell, formal, human, prompt, short
     var id: Int { rawValue }
-    var title: String { ["Spell Fix", "Formal Fix", "Human Fix", "Prompt Fix"][rawValue] }
-    var subtitle: String { ["Spelling & grammar only", "Professional tone", "Natural & warm", "Clear AI prompt"][rawValue] }
-    var icon: String { ["textformat.abc", "briefcase.fill", "face.smiling", "sparkles"][rawValue] }
-    var color: Color { [Color.blue, .indigo, .pink, .orange][rawValue] }
+    var title: String { ["Spell Fix", "Formal Fix", "Human Fix", "Prompt Fix", "Short Fix"][rawValue] }
+    var subtitle: String { ["Spelling & grammar only", "Professional tone", "Natural & warm", "Clear AI prompt", "Half the words"][rawValue] }
+    var icon: String { ["textformat.abc", "briefcase.fill", "face.smiling", "sparkles", "scissors"][rawValue] }
+    var color: Color { [Color.blue, .indigo, .pink, .orange, .teal][rawValue] }
     var instruction: String {
         switch self {
         case .spell: return "Fix spelling, grammar and punctuation only. Keep the wording, tone, meaning and formatting otherwise unchanged."
         case .formal: return "Rewrite the text in a formal, professional, polite tone. Keep the meaning and roughly the same length."
         case .human: return "Rewrite the text so it sounds natural and human, like a real person wrote it: conversational, warm, plain words, no corporate jargon, no em dashes. Keep the meaning."
         case .prompt: return "Rewrite the text into a clear, well-structured prompt for an AI assistant: state the goal, relevant context, constraints and the desired output format. Keep the user's intent; do not invent facts."
+        case .short: return "Shorten the text to about half its word count while keeping its full meaning. Keep every key fact, name, number, date, request and decision, and keep the intent and tone. Cut filler, repetition and wordy phrasing; merge sentences where it helps. Keep the original format (lists stay lists, a greeting or sign-off stays if present). Do not add anything new."
         }
     }
 }
@@ -232,7 +233,7 @@ struct KeyView: View {
             Text("Paste your Claude API key. It's stored in your Mac's Keychain.")
                 .font(.callout).foregroundStyle(.secondary)
             SecureField("sk-ant-…", text: $key).textFieldStyle(.roundedBorder).onSubmit(save)
-            Text("Usage: select text in any app, press ⌃⌥F, then pick a fix (or press 1–4).")
+            Text("Usage: select text in any app, press ⌃⌥F, then pick a fix (or press 1–5).")
                 .font(.caption).foregroundStyle(.secondary)
             HStack {
                 Link("Get a key", destination: URL(string: "https://console.anthropic.com/settings/keys")!).font(.callout)
