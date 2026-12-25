@@ -1,5 +1,8 @@
 #!/bin/bash
-# Builds Fix Lese.app. Usage: ./build.sh [--install]   (--install copies it to /Applications and launches it)
+# Builds Fix Lese.app.
+# Usage: ./build.sh            build only        -> build/Fix Lese.app
+#        ./build.sh --install  build, copy to /Applications and launch
+#        ./build.sh --zip      build and package -> build/FixLese.zip (upload this to a GitHub Release)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -39,4 +42,10 @@ if [[ "${1:-}" == "--install" ]]; then
   cp -R "$APP" /Applications/
   open "/Applications/Fix Lese.app"
   echo "Installed to /Applications and launched."
+fi
+
+if [[ "${1:-}" == "--zip" ]]; then
+  rm -f build/FixLese.zip
+  ditto -c -k --keepParent "$APP" build/FixLese.zip
+  echo "Packaged: build/FixLese.zip"
 fi

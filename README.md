@@ -1,37 +1,106 @@
-# Fix Lese
+<!-- PLACEHOLDER: hero banner. Generate assets/images/hero.png, then replace this comment with:
+<p align="center"><img src="assets/images/hero.png" alt="Fix Lese: fix any text on your Mac with one shortcut" width="100%"></p>
+-->
 
-**Fix any text, in any Mac app, with one shortcut.**
-Select text → press **⌃⌥F** → pick a fix → your text is replaced in place, rewritten by Claude.
+<h1 align="center">Fix Lese</h1>
 
 <p align="center">
-  <img src="docs/popup.png" alt="Fix Lese popup with Spell Fix, Formal Fix, Human Fix and Prompt Fix" width="420">
+  <strong>Fix any text, in any Mac app, with one shortcut.</strong><br>
+  Select text, press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>F</kbd>, pick a fix, and Claude rewrites the text in place.
 </p>
 
-Fix Lese is a tiny, native macOS menu bar app. There's no main window, no Dock icon and no Electron. It's one Swift file that uses only Apple's built-in frameworks.
+<p align="center">
+  <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-000?logo=apple">
+  <img alt="Swift" src="https://img.shields.io/badge/Swift-native-F05138?logo=swift&logoColor=white">
+  <img alt="Powered by Claude" src="https://img.shields.io/badge/powered%20by-Claude-D97757">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue"></a>
+</p>
+
+<p align="center">
+  <img src="assets/images/popup.png" alt="The Fix Lese popup showing four options: Spell Fix, Formal Fix, Human Fix and Prompt Fix, each with a number key 1 to 4" width="420">
+</p>
+
+---
+
+## Contents
+
+- [Features](#features)
+- [How it works](#how-it-works)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Configuration](#configuration)
+- [Privacy](#privacy)
+- [Troubleshooting](#troubleshooting)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## Features
 
-| Mode | Press | What it does |
-|---|---|---|
+| Mode | Key | What it does |
+|---|:-:|---|
 | **Spell Fix** | `1` | Fixes spelling, grammar and punctuation only. Wording and tone stay the same. |
-| **Formal Fix** | `2` | Rewrites in a polite, professional tone. |
-| **Human Fix** | `3` | Makes it sound natural and warm, like a real person wrote it. |
-| **Prompt Fix** | `4` | Turns rough notes into a clear, well-structured prompt for an AI assistant. |
+| **Formal Fix** | `2` | Rewrites the text in a polite, professional tone. |
+| **Human Fix** | `3` | Makes the text sound natural and warm, as if a person wrote it. |
+| **Prompt Fix** | `4` | Turns rough notes into a clear, structured prompt for an AI assistant. |
 
-- Works everywhere you can select text: Mail, Slack, Notes, browsers, VS Code and more.
-- Native popup with the macOS 26+ Liquid Glass look (frosted glass on older versions).
-- Replies in the same language as your text.
-- Your API key is stored in the macOS **Keychain**.
-- Starts automatically at login (you can turn this off in the menu).
-- Puts your original clipboard back after it pastes.
+- **Works everywhere** you can select text: Mail, Slack, Notes, browsers, code editors.
+- **Native and lightweight**: a menu bar app with no window and no Dock icon, written in one Swift file with no dependencies.
+- **Liquid Glass popup** on macOS 26 and later, frosted glass on older versions.
+- **Keeps your language**: replies in the same language as the selected text.
+- **Secure key storage**: your Claude API key is kept in the macOS Keychain.
+- **Starts at login** (can be turned off from the menu).
+- **Clipboard-safe**: puts your original clipboard back after pasting.
 
-## Requirements
+## How it works
 
-- macOS 14 Sonoma or later (Apple Silicon or Intel)
-- A Claude API key: [console.anthropic.com/settings/keys](https://console.anthropic.com/settings/keys)
-- Xcode Command Line Tools to build (`xcode-select --install`)
+<p align="center">
+  <img src="assets/images/workflow.svg" alt="Workflow in four steps: 1 select text in any Mac app, 2 press Control Option F to open the popup, 3 pick a fix by clicking or pressing 1 to 4, 4 the text is replaced with Claude's rewrite" width="100%">
+</p>
 
-## Install
+When you press the shortcut, Fix Lese copies your selection, shows the popup next to the cursor without taking focus from your app, sends the text and the chosen mode to the Claude API, then pastes the result over your selection.
+
+<details>
+<summary><strong>Architecture</strong></summary>
+<br>
+<p align="center">
+  <img src="assets/images/architecture.svg" alt="Architecture: any Mac app triggers the global hotkey; inside Fix Lese.app, CGEvent copies and pastes text, an NSPanel shows the SwiftUI popup, a URLSession client calls the Claude API, the key is stored in the Keychain and SMAppService handles launch at login" width="100%">
+</p>
+
+| Component | Built with |
+|---|---|
+| Global shortcut | Carbon `RegisterEventHotKey` (no permission needed) |
+| Copy and paste | `CGEvent` ⌘C / ⌘V (needs Accessibility permission) |
+| Popup | Non-activating `NSPanel` hosting SwiftUI with `glassEffect` |
+| API key | Keychain Services |
+| Launch at login | `SMAppService.mainApp` |
+| AI | Claude Messages API over HTTPS (`URLSession`) |
+
+All of the code lives in [`Sources/main.swift`](Sources/main.swift).
+</details>
+
+## Installation
+
+**Requirements:** macOS 14 Sonoma or later (Apple Silicon or Intel) and a Claude API key from [console.anthropic.com](https://console.anthropic.com/settings/keys).
+
+### Option 1: One-line install (recommended)
+
+Open Terminal and run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Sathishram2000/fix-lese/main/install.sh | bash
+```
+
+This downloads the latest release, installs `Fix Lese.app` in `/Applications` and launches it. You can [read the script](install.sh) before running it.
+
+### Option 2: Download the app
+
+1. Download **`FixLese.zip`** from the [latest release](https://github.com/Sathishram2000/fix-lese/releases/latest).
+2. Unzip it and drag **Fix Lese.app** into your **Applications** folder.
+3. Open it. The app isn't notarized by Apple, so the first time macOS blocks it: go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+
+### Option 3: Build from source
+
+Requires the Xcode Command Line Tools (`xcode-select --install`).
 
 ```bash
 git clone https://github.com/Sathishram2000/fix-lese.git
@@ -39,81 +108,72 @@ cd fix-lese
 ./build.sh --install
 ```
 
-This builds `Fix Lese.app`, copies it to `/Applications` and launches it. To only build, run `./build.sh`; the app is written to `build/Fix Lese.app`.
+| Command | Result |
+|---|---|
+| `./build.sh` | Builds `build/Fix Lese.app` |
+| `./build.sh --install` | Builds, installs to `/Applications` and launches |
+| `./build.sh --zip` | Builds and packages `build/FixLese.zip` for a release |
 
 ### First launch
 
-1. **Paste your Claude API key** into the setup window and click Save.
-2. **Allow Accessibility** when macOS asks (System Settings → Privacy & Security → Accessibility → Fix Lese). Fix Lese needs it to copy your selection and paste the result back.
-3. Look for the ✨ wand icon in your menu bar.
+1. **Enter your Claude API key** in the setup window and click **Save**.
+2. **Allow Accessibility** when macOS asks (**System Settings → Privacy & Security → Accessibility → Fix Lese**). Fix Lese needs it to copy your selection and paste the result.
+3. Look for the wand icon in your menu bar. You're ready.
 
 ## Usage
 
-1. Select some text in any app.
-2. Press **⌃⌥F** (Control + Option + F).
-3. Click a fix or press **1–4**. Press **Esc** or click outside to cancel.
+1. Select text in any app.
+2. Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>F</kbd> (Control + Option + F).
+3. Click a fix or press <kbd>1</kbd>–<kbd>4</kbd>. Press <kbd>Esc</kbd> or click outside to cancel.
 
-The selected text is replaced with the rewritten version.
+Your selection is replaced with the rewritten text.
 
-Menu bar options: **Fix Selection**, **Change API Key…**, **Launch at Login**, **Quit**.
+The menu bar icon also offers **Fix Selection**, **Change API Key…**, **Launch at Login** and **Quit**.
 
-## How it works
+## Configuration
 
-```
-⌃⌥F (global hotkey)
-  → send ⌘C to the frontmost app, read the selection from the clipboard
-  → show a non-activating popup next to the mouse (focus stays in your app)
-  → POST the text + chosen mode to the Claude Messages API
-  → put the result on the clipboard, send ⌘V, restore the old clipboard
-```
+There's no settings screen. To change behaviour, edit [`Sources/main.swift`](Sources/main.swift) and rebuild with `./build.sh --install`.
 
-| Part | Built with |
+| To change | Edit |
 |---|---|
-| Global shortcut | Carbon `RegisterEventHotKey` (no extra permission needed) |
-| Copy / paste | `CGEvent` key events (needs Accessibility) |
-| Popup | `NSPanel` (`.nonactivatingPanel`) hosting SwiftUI, `glassEffect` |
-| API key storage | Keychain (`SecItemAdd` / `SecItemCopyMatching`) |
-| Launch at login | `SMAppService.mainApp` |
-| AI | Claude Messages API over raw HTTPS (`URLSession`) |
-
-All of the code is in [`Sources/main.swift`](Sources/main.swift).
-
-## Customize
-
-Everything is in `Sources/main.swift`:
-
-- **Prompts:** edit `FixMode.instruction`.
-- **Shortcut:** change `kVK_ANSI_F` and `controlKey | optionKey` in `registerHotKey()`.
-- **Model / speed:** change `"model"` and `"effort"` in `Claude.fix`. It defaults to `claude-opus-5-5` at low effort.
-
-Then run `./build.sh --install` again.
+| The prompt behind each mode | `FixMode.instruction` |
+| The shortcut | `kVK_ANSI_F` and `controlKey \| optionKey` in `registerHotKey()` |
+| The model and speed | `"model"` and `"effort"` in `Claude.fix` (default: `claude-opus-5-5`, low effort) |
 
 ## Privacy
 
-The selected text is sent only to Anthropic's API (`api.anthropic.com`), and only when you choose a fix. Nothing else is collected, logged or sent anywhere. Your API key never leaves your Keychain except in the request header to Anthropic.
+- Selected text is sent **only** to Anthropic's API (`api.anthropic.com`), and **only** when you choose a fix.
+- Nothing else is collected, logged or sent anywhere.
+- Your API key stays in the Keychain and is used only in the request to Anthropic.
 
 ## Troubleshooting
 
-- **The shortcut only beeps:** no text was selected, or Accessibility isn't granted yet.
-- **Accessibility keeps asking after a rebuild:** the app is ad-hoc signed, so macOS treats each build as a new app. Remove Fix Lese from the Accessibility list and add it again.
-- **"Invalid API key":** use the menu → **Change API Key…**.
-- **⌃⌥F does nothing at all:** another app may already use that shortcut. Change it as shown in [Customize](#customize).
-
-## References
-
-- [Claude Messages API](https://docs.anthropic.com/en/api/messages): the API Fix Lese calls
-- [Anthropic Console: API keys](https://console.anthropic.com/settings/keys)
-- [`SMAppService`](https://developer.apple.com/documentation/servicemanagement/smappservice): launch at login
-- [`NSPanel`](https://developer.apple.com/documentation/appkit/nspanel): floating, non-activating popup
-- [`glassEffect(_:in:)`](https://developer.apple.com/documentation/swiftui/view/glasseffect(_:in:)): Liquid Glass in SwiftUI
-- [`CGEvent`](https://developer.apple.com/documentation/coregraphics/cgevent): sending ⌘C / ⌘V
-- [Keychain Services](https://developer.apple.com/documentation/security/keychain_services): storing the API key
-- [`AXIsProcessTrustedWithOptions`](https://developer.apple.com/documentation/applicationservices/1459186-axisprocesstrustedwithoptions): Accessibility permission
+| Problem | Solution |
+|---|---|
+| The shortcut only beeps | No text was selected, or Accessibility permission isn't granted yet. |
+| macOS says the app "can't be opened" | **System Settings → Privacy & Security → Open Anyway**. |
+| Accessibility is requested again after an update | The app is ad-hoc signed, so macOS treats each build as new. Remove Fix Lese from the Accessibility list and add it again. |
+| "Invalid API key" | Menu bar icon → **Change API Key…** |
+| <kbd>⌃</kbd><kbd>⌥</kbd><kbd>F</kbd> does nothing | Another app may already use that shortcut. Change it as described in [Configuration](#configuration). |
 
 ## Contributing
 
-Issues and pull requests are welcome. Keep it small: one file, no dependencies.
+Contributions are welcome.
+
+1. Fork the repository and create a branch.
+2. Make your change and check that `./build.sh` succeeds.
+3. Open a pull request describing what changed and why.
+
+Please keep the project small: one Swift file and no third-party dependencies. For bugs and ideas, [open an issue](https://github.com/Sathishram2000/fix-lese/issues).
+
+**Publishing a release (maintainers):** run `./build.sh --zip`, then attach `build/FixLese.zip` to a new GitHub Release. The one-line installer always downloads the latest release.
+
+## References
+
+- [Claude Messages API](https://docs.anthropic.com/en/api/messages)
+- [Anthropic Console: API keys](https://console.anthropic.com/settings/keys)
+- Apple docs: [`SMAppService`](https://developer.apple.com/documentation/servicemanagement/smappservice) · [`NSPanel`](https://developer.apple.com/documentation/appkit/nspanel) · [`glassEffect(_:in:)`](https://developer.apple.com/documentation/swiftui/view/glasseffect(_:in:)) · [`CGEvent`](https://developer.apple.com/documentation/coregraphics/cgevent) · [Keychain Services](https://developer.apple.com/documentation/security/keychain_services) · [`AXIsProcessTrustedWithOptions`](https://developer.apple.com/documentation/applicationservices/1459186-axisprocesstrustedwithoptions)
 
 ## License
 
-[MIT](LICENSE) © 2026 Sathish Ramasamy
+Released under the [MIT License](LICENSE). © 2026 Sathish Ramasamy
