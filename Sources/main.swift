@@ -111,6 +111,28 @@ enum Keys {
     }
 }
 
+// MARK: - Clipboard snapshot
+
+/// Every item on the clipboard with every type it carries (text, rich text, images, files…).
+typealias ClipboardSnapshot = [[NSPasteboard.PasteboardType: Data]]
+
+extension NSPasteboard {
+    func snapshot() -> ClipboardSnapshot {
+        (pasteboardItems ?? []).map { item in
+            Dictionary(item.types.compactMap { t in item.data(forType: t).map { (t, $0) } }) { a, _ in a }
+        }
+    }
+
+    func restore(_ snapshot: ClipboardSnapshot) {
+        clearContents()
+        writeObjects(snapshot.map { types in
+            let item = NSPasteboardItem()
+            for (t, d) in types { item.setData(d, forType: t) }
+            return item
+        })
+    }
+}
+
 // MARK: - Popup
 
 @MainActor final class PopupModel: ObservableObject {
@@ -237,6 +259,15 @@ struct KeyView: View {
     var hotKeyRef: EventHotKeyRef?
     let model = PopupModel()
     var task: Task<Void, Never>?
+    var savedClipboard: ClipboardSnapshot? // what the user had copied before we pressed ⌘C
+    var fixID = 0 // bumped per shortcut press, so a late restore can't clobber a newer fix's snapshot
+
+    /// Puts the user's clipboard back, at most once per fix.
+    func restoreClipboard() {
+        guard let saved = savedClipboard else { return }
+        savedClipboard = nil
+        NSPasteboard.general.restore(saved)
+    }
 
     func applicationDidFinishLaunching(_ n: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -313,21 +344,23 @@ struct KeyView: View {
             NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
             return
         }
-        let pb = NSPasteboard.general
-        let saved = pb.string(forType: .string)
+        restoreClipboard() // a previous fix may still be waiting to restore
+        savedClipboard = NSPasteboard.general.snapshot()
+        fixID += 1
 
         Task {
             try? await Task.sleep(nanoseconds: 120_000_000) // let the user release ⌃⌥ first
             guard let text = await Keys.copySelection(), !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                NSSound.beep(); return
+                restoreClipboard(); NSSound.beep(); return
             }
-            showPanel { [weak self] mode in self?.run(mode, text: text, key: key, restore: saved) }
+            showPanel { [weak self] mode in self?.run(mode, text: text, key: key) }
         }
     }
 
-    func run(_ mode: FixMode, text: String, key: String, restore: String?) {
+    func run(_ mode: FixMode, text: String, key: String) {
         model.busy = mode
         model.error = nil
+        let id = fixID
         task = Task {
             do {
                 let fixed = try await Claude.fix(text, mode: mode, key: key)
@@ -340,7 +373,7 @@ struct KeyView: View {
                 Keys.press(CGKeyCode(kVK_ANSI_V))
                 // Put the user's original clipboard back once the paste has landed.
                 try? await Task.sleep(nanoseconds: 700_000_000)
-                if let restore { pb.clearContents(); pb.setString(restore, forType: .string) }
+                if id == fixID { restoreClipboard() }
             } catch {
                 guard !Task.isCancelled else { return }
                 model.busy = nil
@@ -380,7 +413,10 @@ struct KeyView: View {
     func closePanel(cancel: Bool = true) {
         guard let p = panel else { return }
         panel = nil
-        if cancel { task?.cancel() } // esc / click outside aborts an in-flight request
+        if cancel { // esc / click outside: abort any request and give the clipboard back now
+            task?.cancel()
+            restoreClipboard()
+        }
         p.onClose = {}
         p.orderOut(nil)
     }
