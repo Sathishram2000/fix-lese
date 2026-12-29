@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/images/popup.png" alt="The Fix Lese popup showing five options: Spell Fix, Formal Fix, Human Fix, Prompt Fix and Short Fix, each with a number key 1 to 5" width="420">
+  <img src="assets/images/popup.png" alt="The Fix Lese popup: a black card previews the selected text above five options: Spell Fix, Formal Fix, Human Fix, Prompt Fix and Short Fix, each with a number key 1 to 5" width="420">
 </p>
 
 ---
