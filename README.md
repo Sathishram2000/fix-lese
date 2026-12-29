@@ -19,7 +19,8 @@
 </p>
 
 <p align="center">
-  <img src="assets/images/fix-popup.png" alt="The Fix Lese popup: a black card previews the selected text above five options: Spell Fix, Formal Fix, Human Fix, Prompt Fix and Short Fix, each with a number key 1 to 5" width="420">
+  <img src="assets/images/fix-popup.png" alt="The Fix Lese popup: a black card previews the selected text above five options: Spell Fix, Formal Fix, Human Fix, Prompt Fix and Short Fix, each with a number key 1 to 5" width="45%">
+  <img src="assets/images/api-key.png" alt="The Fix Lese setup window: a field for your Claude API key, stored in the Mac Keychain, with Get a Key and Save buttons" width="51.4%">
 </p>
 
 ---
