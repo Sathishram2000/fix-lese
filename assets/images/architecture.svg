@@ -23,7 +23,7 @@
     <text x="580" y="126" text-anchor="middle">CGEvent ⌘C / ⌘V</text>
 
     <rect x="285" y="160" width="190" height="62" rx="12" fill="#fff" stroke="#d5d9e3"/>
-    <text x="380" y="186" text-anchor="middle" font-size="14" font-weight="600" fill="#1d2433">Glass popup</text>
+    <text x="380" y="186" text-anchor="middle" font-size="14" font-weight="600" fill="#1d2433">Fix popup</text>
     <text x="380" y="206" text-anchor="middle">NSPanel + SwiftUI</text>
 
     <rect x="485" y="160" width="190" height="62" rx="12" fill="#fff" stroke="#d5d9e3"/>

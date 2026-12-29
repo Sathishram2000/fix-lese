@@ -20,4 +20,4 @@ rm -rf "$APP"
 ditto -x -k "$TMP/FixLese.zip" /Applications
 
 open "$APP"
-echo "Done. Look for the wand icon in your menu bar, then select text and press Control+Option+F."
+echo "Done. Look for the F icon in your menu bar, then select text and press Control+Option+F."

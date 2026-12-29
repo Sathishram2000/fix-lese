@@ -5,7 +5,7 @@ import AppKit
 
 struct Sparkle: Shape { // 4-point star
     func path(in r: CGRect) -> Path {
-        let c = CGPoint(x: r.midX, y: r.midY), w = r.width / 2, h = r.height / 2, k: CGFloat = 0.18
+        let c = CGPoint(x: r.midX, y: r.midY), w = r.width / 2, h = r.height / 2, k: CGFloat = 0.16
         var p = Path()
         p.move(to: CGPoint(x: c.x, y: c.y - h))
         p.addQuadCurve(to: CGPoint(x: c.x + w, y: c.y), control: CGPoint(x: c.x + w * k, y: c.y - h * k))
@@ -16,34 +16,53 @@ struct Sparkle: Shape { // 4-point star
     }
 }
 
+func rgb(_ h: UInt32) -> Color {
+    Color(.sRGB, red: Double(h >> 16 & 0xFF) / 255, green: Double(h >> 8 & 0xFF) / 255, blue: Double(h & 0xFF) / 255)
+}
+let ink = rgb(0x121212)
+
+struct Card: Shape { // Tessera's 500 × 500 card, with the corner cut out for the round button
+    func path(in r: CGRect) -> Path {
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
+        var s = Path()
+        s.move(to: p(96, 0))
+        s.addLine(to: p(250, 0)); s.addQuadCurve(to: p(310, 60), control: p(310, 0))
+        s.addLine(to: p(310, 118)); s.addQuadCurve(to: p(382, 190), control: p(310, 190))
+        s.addLine(to: p(440, 190)); s.addQuadCurve(to: p(500, 250), control: p(500, 190))
+        s.addLine(to: p(500, 404)); s.addQuadCurve(to: p(404, 500), control: p(500, 500))
+        s.addLine(to: p(96, 500)); s.addQuadCurve(to: p(0, 404), control: p(0, 500))
+        s.addLine(to: p(0, 96)); s.addQuadCurve(to: p(96, 0), control: p(0, 0))
+        return s
+    }
+}
+
+struct LetterF: Shape { // centre lines, stroked with round ends like lines of text
+    func path(in r: CGRect) -> Path {
+        var s = Path()
+        s.move(to: CGPoint(x: 215, y: 125)); s.addLine(to: CGPoint(x: 130, y: 125)); s.addLine(to: CGPoint(x: 130, y: 385))
+        s.move(to: CGPoint(x: 130, y: 255)); s.addLine(to: CGPoint(x: 330, y: 255))
+        return s
+    }
+}
+
 struct Logo: View {
     var body: some View {
         ZStack {
-            // Squircle tile on Apple's 824/1024 icon grid
+            // Plate on Apple's 824/1024 icon grid
             RoundedRectangle(cornerRadius: 186, style: .continuous)
-                .fill(LinearGradient(colors: [Color(red: 0.31, green: 0.55, blue: 1.0),
-                                              Color(red: 0.48, green: 0.36, blue: 0.96),
-                                              Color(red: 0.94, green: 0.38, blue: 0.57)],
-                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-                .overlay(RoundedRectangle(cornerRadius: 186, style: .continuous)
-                    .fill(LinearGradient(colors: [.white.opacity(0.28), .clear], startPoint: .top, endPoint: .center)))
-                .overlay(RoundedRectangle(cornerRadius: 186, style: .continuous).stroke(.white.opacity(0.35), lineWidth: 4))
+                .fill(LinearGradient(colors: [rgb(0x3D74FF), rgb(0x1450F0)], startPoint: .top, endPoint: .bottom))
                 .frame(width: 824, height: 824)
-                .shadow(color: .black.opacity(0.25), radius: 20, y: 12)
+                .shadow(color: .black.opacity(0.25), radius: 18, y: 10)
 
-            // Wand
-            ZStack(alignment: .top) {
-                Capsule().fill(.white).frame(width: 74, height: 520)
-                Capsule().fill(Color(red: 1.0, green: 0.78, blue: 0.36)).frame(width: 74, height: 120)
+            ZStack {
+                Card().fill(.white)
+                LetterF().stroke(ink, style: StrokeStyle(lineWidth: 64, lineCap: .round, lineJoin: .round))
+                Circle().fill(rgb(0xD4F33C)).frame(width: 164, height: 164).position(x: 420, y: 80)
+                Sparkle().fill(ink).frame(width: 108, height: 108).position(x: 420, y: 80)
             }
-            .rotationEffect(.degrees(45))
-            .offset(x: 30, y: 40)
-            .shadow(color: .black.opacity(0.18), radius: 10, y: 6)
-
-            // Sparkles
-            Sparkle().fill(.white).frame(width: 190, height: 190).offset(x: -170, y: -185)
-            Sparkle().fill(.white.opacity(0.9)).frame(width: 100, height: 100).offset(x: 60, y: -255)
-            Sparkle().fill(.white.opacity(0.85)).frame(width: 84, height: 84).offset(x: -255, y: 40)
+            .frame(width: 500, height: 500)
+            .compositingGroup()
+            .shadow(color: .black.opacity(0.25), radius: 18, y: 10)
         }
         .frame(width: 1024, height: 1024)
     }

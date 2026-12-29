@@ -12,8 +12,7 @@ enum FixMode: Int, CaseIterable, Identifiable {
     var id: Int { rawValue }
     var title: String { ["Spell Fix", "Formal Fix", "Human Fix", "Prompt Fix", "Short Fix"][rawValue] }
     var subtitle: String { ["Spelling & grammar only", "Professional tone", "Natural & warm", "Clear AI prompt", "Half the words"][rawValue] }
-    var icon: String { ["textformat.abc", "briefcase.fill", "face.smiling", "sparkles", "scissors"][rawValue] }
-    var color: Color { [Color.blue, .indigo, .pink, .orange, .teal][rawValue] }
+    var icon: String { ["textformat.abc", "briefcase", "face.smiling", "sparkles", "scissors"][rawValue] }
     var instruction: String {
         switch self {
         case .spell: return "Fix spelling, grammar and punctuation only. Keep the wording, tone, meaning and formatting otherwise unchanged."
@@ -134,38 +133,154 @@ extension NSPasteboard {
     }
 }
 
+// MARK: - Design (Tessera's look: white or black panels, blue and lime accents, circles and capsules)
+
+enum DS {
+    static let blue = rgb(0x1F5CFF), lime = rgb(0xD4F33C), ink = rgb(0x121212), amber = rgb(0xFFB86B)
+    static let background = pick(0xFFFFFF, 0x121212)
+    static let surface = pick(0xF0F1F3, 0x2A2A2A)
+    static let row = pick(0xF6F7F9, 0x212121)
+    static let raised = pick(0xFFFFFF, 0x3A3A3A)
+    static let text = pick(0x121212, 0xFFFFFF)
+    static let muted = pick(0x6B6F78, 0xA5A8AE)
+    static let silk = pick(0x0D0D0D, 0x262626)
+    static let spring = Animation.interpolatingSpring(stiffness: 380, damping: 28)
+
+    static func rgb(_ h: UInt32) -> Color {
+        Color(.sRGB, red: Double(h >> 16 & 0xFF) / 255, green: Double(h >> 8 & 0xFF) / 255, blue: Double(h & 0xFF) / 255)
+    }
+    private static func pick(_ light: UInt32, _ dark: UInt32) -> Color {
+        let l = NSColor(rgb(light)), d = NSColor(rgb(dark))
+        return Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? d : l })
+    }
+
+    /// The logo's card, F and button in one colour, for the menu bar.
+    static func menuBarIcon() -> NSImage? {
+        let svg = """
+            <svg xmlns="http://www.w3.org/2000/svg" width="504" height="504" viewBox="0 -3 504 504"><path fill-rule="evenodd" d="\
+            M96 0H250Q310 0 310 60V118Q310 190 382 190H440Q500 190 500 250V404Q500 500 404 500H96Q0 500 0 404V96Q0 0 96 0Z\
+            M130 93H215A32 32 0 0 1 215 157H162V223H330A32 32 0 0 1 330 287H162V385A32 32 0 0 1 98 385V125A32 32 0 0 1 130 93Z"/>\
+            <circle cx="420" cy="80" r="82"/></svg>
+            """
+        let image = NSImage(data: Data(svg.utf8))
+        image?.size = NSSize(width: 17, height: 17)
+        image?.isTemplate = true
+        image?.accessibilityDescription = "Fix Lese"
+        return image
+    }
+}
+
+extension Font {
+    /// Urbanist, bundled via ATSApplicationFontsPath; SwiftUI uses the system font if it's missing.
+    static func ds(_ size: CGFloat, _ cut: String = "Medium") -> Font { .custom("Urbanist-\(cut)", fixedSize: size) }
+}
+
+/// Springs down while pressed, lifts slightly on hover.
+struct PressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { Springy(label: configuration.label, pressed: configuration.isPressed) }
+
+    private struct Springy<Label: View>: View {
+        let label: Label, pressed: Bool
+        @State private var hover = false
+        @Environment(\.isEnabled) private var enabled
+        @Environment(\.accessibilityReduceMotion) private var still
+
+        var body: some View {
+            label
+                .scaleEffect(still ? 1 : pressed ? 0.97 : hover && enabled ? 1.015 : 1)
+                .animation(DS.spring, value: pressed)
+                .animation(DS.spring, value: hover)
+                .onHover { hover = $0 }
+        }
+    }
+}
+
 // MARK: - Popup
 
 @MainActor final class PopupModel: ObservableObject {
+    @Published var text = ""
     @Published var busy: FixMode?
     @Published var error: String?
     var onPick: (FixMode) -> Void = { _ in }
+    var onClose: () -> Void = {}
 }
 
 struct PopupView: View {
     @ObservedObject var model: PopupModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Image(systemName: "wand.and.stars").foregroundStyle(.secondary)
-                Text("Fix Lese").font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
-                Spacer()
-                Text("esc").font(.system(size: 10, weight: .medium)).foregroundStyle(.tertiary)
-            }
-            .padding(.horizontal, 6).padding(.bottom, 2)
+        VStack(spacing: 6) {
+            HeroCard(caption: model.error != nil ? "Couldn't Fix It" : model.busy != nil ? "Fixing…" : "Ready to Fix",
+                     text: model.error ?? model.text, failed: model.error != nil, onClose: model.onClose)
+                .padding(.bottom, 6)
 
             ForEach(FixMode.allCases) { mode in
                 FixButton(mode: mode, busy: model.busy == mode, disabled: model.busy != nil) { model.onPick(mode) }
             }
+        }
+        .padding(16)
+        .frame(width: 340)
+        .background(DS.background)
+        .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
+    }
+}
 
-            if let err = model.error {
-                Text(err).font(.system(size: 11)).foregroundStyle(.red).lineLimit(3).padding(.horizontal, 6)
+/// Black card showing the selected text (or the error); the close button sits in a notch cut from the corner.
+struct HeroCard: View {
+    let caption: String, text: String, failed: Bool, onClose: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(caption).font(.ds(13)).foregroundStyle(failed ? DS.amber : Color(white: 0.79))
+            Text(text).font(.ds(failed ? 14 : 17, "SemiBold")).foregroundStyle(.white).lineLimit(failed ? 3 : 2)
+        }
+        .padding(.leading, 20).padding(.trailing, 66)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: 112)
+        .background { silk }
+        .clipShape(Notched())
+        .overlay(alignment: .topTrailing) {
+            Button(action: onClose) {
+                Image(systemName: "xmark").font(.system(size: 14, weight: .bold)).foregroundStyle(.white)
+                    .frame(width: 46, height: 46).background(DS.blue, in: Circle())
+            }
+            .buttonStyle(PressStyle()).help("Close (esc)").accessibilityLabel("Close")
+        }
+    }
+
+    /// A soft glow and a fading corner of pixels.
+    private var silk: some View {
+        DS.silk
+            .overlay { EllipticalGradient(colors: [.white.opacity(0.24), .clear], center: UnitPoint(x: 0.35, y: 0.15), endRadiusFraction: 0.5) }
+            .overlay {
+                Canvas { ctx, size in
+                    let cell = 9.0, shades = [[0.05, 0.20], [0.14, 0]]
+                    for col in 0..<11 {
+                        for row in 0..<8 {
+                            let fade = min(max((Double(10 - col) / 10 + Double(7 - row) / 7) / 2 - 0.3, 0) / 0.5, 1)
+                            let r = CGRect(x: size.width - Double(col + 1) * cell, y: size.height - Double(row + 1) * cell, width: cell, height: cell)
+                            ctx.fill(Path(r), with: .color(.white.opacity(shades[col % 2][row % 2] * fade)))
+                        }
+                    }
+                }
+            }
+            .accessibilityHidden(true)
+    }
+
+    private struct Notched: Shape {
+        func path(in r: CGRect) -> Path {
+            let notch = 54.0, corner = 24.0, w = r.maxX, h = r.maxY
+            return Path { p in
+                p.move(to: CGPoint(x: corner, y: 0))
+                p.addArc(tangent1End: CGPoint(x: w - notch, y: 0), tangent2End: CGPoint(x: w - notch, y: notch), radius: 12)
+                p.addArc(tangent1End: CGPoint(x: w - notch, y: notch), tangent2End: CGPoint(x: w, y: notch), radius: 22)
+                p.addArc(tangent1End: CGPoint(x: w, y: notch), tangent2End: CGPoint(x: w, y: h), radius: 12)
+                p.addArc(tangent1End: CGPoint(x: w, y: h), tangent2End: CGPoint(x: 0, y: h), radius: corner)
+                p.addArc(tangent1End: CGPoint(x: 0, y: h), tangent2End: .zero, radius: corner)
+                p.addArc(tangent1End: .zero, tangent2End: CGPoint(x: w, y: 0), radius: corner)
+                p.closeSubpath()
             }
         }
-        .padding(10)
-        .frame(width: 260)
-        .glassBackground()
     }
 }
 
@@ -174,43 +289,36 @@ struct FixButton: View {
     @State private var hover = false
 
     var body: some View {
+        let lit = busy || (hover && !disabled)
+        let circle: Color = lit ? .white : [DS.blue, DS.ink, DS.lime][mode.rawValue % 3]
         Button(action: action) {
-            HStack(spacing: 10) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 8).fill(mode.color.gradient).frame(width: 30, height: 30)
-                    if busy { ProgressView().controlSize(.small).tint(.white) }
-                    else { Image(systemName: mode.icon).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white) }
+            HStack(spacing: 12) {
+                Circle().fill(circle).frame(width: 40, height: 40).overlay {
+                    if busy { ProgressView().controlSize(.small).environment(\.colorScheme, .light) }
+                    else {
+                        Image(systemName: mode.icon).font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(lit || mode.rawValue % 3 == 2 ? DS.ink : .white)
+                    }
                 }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(mode.title).font(.system(size: 13, weight: .semibold))
-                    Text(mode.subtitle).font(.system(size: 11)).foregroundStyle(.secondary)
+                    Text(mode.title).font(.ds(16, "SemiBold"))
+                    Text(mode.subtitle).font(.ds(13)).foregroundStyle(lit ? .white.opacity(0.85) : DS.muted)
                 }
-                Spacer()
-                Text("\(mode.rawValue + 1)")
-                    .font(.system(size: 11, weight: .semibold, design: .rounded)).foregroundStyle(.secondary)
-                    .frame(width: 20, height: 20)
-                    .background(RoundedRectangle(cornerRadius: 5).fill(.primary.opacity(0.08)))
+                Spacer(minLength: 4)
+                Text("\(mode.rawValue + 1)").font(.ds(13, "Bold")).foregroundStyle(lit ? DS.ink : DS.muted)
+                    .frame(width: 32, height: 26)
+                    .background(lit ? DS.lime : DS.raised, in: Capsule())
             }
-            .padding(6)
+            .foregroundStyle(lit ? .white : DS.text)
+            .padding(9).padding(.trailing, 4)
+            .background(lit ? DS.blue : DS.row, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .contentShape(Rectangle())
-            .background(RoundedRectangle(cornerRadius: 10).fill(.primary.opacity(hover ? 0.1 : 0)))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressStyle())
         .disabled(disabled)
         .opacity(disabled && !busy ? 0.5 : 1)
         .onHover { hover = $0 }
         .keyboardShortcut(KeyEquivalent(Character("\(mode.rawValue + 1)")), modifiers: [])
-    }
-}
-
-extension View {
-    @ViewBuilder func glassBackground() -> some View {
-        if #available(macOS 26, *) {
-            self.glassEffect(.regular, in: .rect(cornerRadius: 20))
-        } else {
-            self.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20))
-                .overlay(RoundedRectangle(cornerRadius: 20).stroke(.white.opacity(0.2)))
-        }
     }
 }
 
@@ -225,24 +333,41 @@ final class Panel: NSPanel {
 
 struct KeyView: View {
     @State var key = ""
+    @FocusState private var focused: Bool
     let onSave: (String) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label("Fix Lese", systemImage: "wand.and.stars").font(.title2.bold())
-            Text("Paste your Claude API key. It's stored in your Mac's Keychain.")
-                .font(.callout).foregroundStyle(.secondary)
-            SecureField("sk-ant-…", text: $key).textFieldStyle(.roundedBorder).onSubmit(save)
-            Text("Usage: select text in any app, press ⌃⌥F, then pick a fix (or press 1–5).")
-                .font(.caption).foregroundStyle(.secondary)
-            HStack {
-                Link("Get a key", destination: URL(string: "https://console.anthropic.com/settings/keys")!).font(.callout)
-                Spacer()
-                Button("Save", action: save).keyboardShortcut(.defaultAction)
-                    .disabled(key.trimmingCharacters(in: .whitespaces).isEmpty)
+        let empty = key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Add your Claude API key").font(.ds(22, "SemiBold")).accessibilityAddTraits(.isHeader)
+                Text("It's stored in your Mac's Keychain.").font(.ds(14)).foregroundStyle(DS.muted)
             }
+            SecureField("", text: $key, prompt: Text("sk-ant-…"))
+                .textFieldStyle(.plain).font(.ds(16, "SemiBold")).focused($focused).onSubmit(save)
+                .accessibilityLabel("Claude API key")
+                .padding(.horizontal, 18).frame(height: 50)
+                .background(DS.surface, in: Capsule())
+                .overlay { Capsule().strokeBorder(DS.blue, lineWidth: 2).opacity(focused ? 1 : 0) }
+            Text("Select text in any app, press ⌃⌥F, then press 1–5.")
+                .font(.ds(13)).foregroundStyle(DS.muted)
+            HStack(spacing: 10) {
+                Link(destination: URL(string: "https://console.anthropic.com/settings/keys")!) { pill("Get a Key", DS.surface, DS.text) }
+                Button(action: save) { pill("Save", DS.lime, DS.ink) }
+                    .keyboardShortcut(.defaultAction).disabled(empty).opacity(empty ? 0.4 : 1)
+            }
+            .buttonStyle(PressStyle())
         }
-        .padding(22).frame(width: 400)
+        .foregroundStyle(DS.text)
+        .padding(24).frame(width: 400)
+        .background(DS.background)
+        .onAppear { focused = true }
+    }
+
+    private func pill(_ title: String, _ fill: Color, _ text: Color) -> some View {
+        Text(title).font(.ds(16, "SemiBold")).foregroundStyle(text)
+            .frame(maxWidth: .infinity).frame(height: 44)
+            .background(fill, in: Capsule()).contentShape(Capsule())
     }
 
     func save() {
@@ -272,7 +397,7 @@ struct KeyView: View {
 
     func applicationDidFinishLaunching(_ n: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        statusItem.button?.image = NSImage(systemSymbolName: "wand.and.stars", accessibilityDescription: "Fix Lese")
+        statusItem.button?.image = DS.menuBarIcon()
         buildMenu()
         registerHotKey()
 
@@ -311,6 +436,8 @@ struct KeyView: View {
             let w = NSWindow(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
             w.title = "Fix Lese Setup"
             w.isReleasedWhenClosed = false
+            w.titlebarAppearsTransparent = true
+            w.backgroundColor = NSColor(DS.background)
             w.contentView = NSHostingView(rootView: KeyView { [weak self] key in
                 Keychain.save(key)
                 self?.keyWindow?.close()
@@ -354,7 +481,7 @@ struct KeyView: View {
             guard let text = await Keys.copySelection(), !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 restoreClipboard(); NSSound.beep(); return
             }
-            showPanel { [weak self] mode in self?.run(mode, text: text, key: key) }
+            showPanel(text: text) { [weak self] mode in self?.run(mode, text: text, key: key) }
         }
     }
 
@@ -383,10 +510,12 @@ struct KeyView: View {
         }
     }
 
-    func showPanel(onPick: @escaping (FixMode) -> Void) {
+    func showPanel(text: String, onPick: @escaping (FixMode) -> Void) {
+        model.text = String(text.split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(200)) // the card shows two lines
         model.busy = nil
         model.error = nil
         model.onPick = onPick
+        model.onClose = { [weak self] in self?.closePanel() }
 
         let p = Panel(contentRect: .zero, styleMask: [.nonactivatingPanel, .borderless], backing: .buffered, defer: false)
         p.isOpaque = false

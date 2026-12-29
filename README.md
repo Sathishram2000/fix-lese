@@ -2,7 +2,7 @@
 <p align="center"><img src="assets/images/hero.png" alt="Fix Lese: fix any text on your Mac with one shortcut" width="100%"></p>
 -->
 
-<p align="center"><img src="assets/images/logo.png" alt="Fix Lese logo: a white magic wand with sparkles on a blue-to-pink rounded tile" width="128"></p>
+<p align="center"><img src="assets/images/logo.png" alt="Fix Lese logo: a black letter F on a white card with a lime sparkle button, on a blue rounded tile" width="128"></p>
 
 <h1 align="center">Fix Lese</h1>
 
@@ -48,7 +48,7 @@
 
 - **Works everywhere** you can select text: Mail, Slack, Notes, browsers, code editors.
 - **Native and lightweight**: a menu bar app with no window and no Dock icon, written in one Swift file with no dependencies.
-- **Liquid Glass popup** on macOS 26 and later, frosted glass on older versions.
+- **Clean popup** that previews your selected text, in light and dark mode.
 - **Keeps your language**: replies in the same language as the selected text.
 - **Secure key storage**: your Claude API key is kept in the macOS Keychain.
 - **Starts at login** (can be turned off from the menu).
@@ -73,7 +73,7 @@ When you press the shortcut, Fix Lese copies your selection, shows the popup nex
 |---|---|
 | Global shortcut | Carbon `RegisterEventHotKey` (no permission needed) |
 | Copy and paste | `CGEvent` ⌘C / ⌘V (needs Accessibility permission) |
-| Popup | Non-activating `NSPanel` hosting SwiftUI with `glassEffect` |
+| Popup | Non-activating `NSPanel` hosting SwiftUI |
 | API key | Keychain Services |
 | Launch at login | `SMAppService.mainApp` |
 | AI | Claude Messages API over HTTPS (`URLSession`) |
@@ -121,7 +121,7 @@ cd fix-lese
 
 1. **Enter your Claude API key** in the setup window and click **Save**.
 2. **Allow Accessibility** when macOS asks (**System Settings → Privacy & Security → Accessibility → Fix Lese**). Fix Lese needs it to copy your selection and paste the result.
-3. Look for the wand icon in your menu bar. You're ready.
+3. Look for the F icon in your menu bar. You're ready.
 
 ## Usage
 
@@ -175,8 +175,10 @@ Please keep the project small: one Swift file and no third-party dependencies. F
 
 - [Claude Messages API](https://docs.anthropic.com/en/api/messages)
 - [Anthropic Console: API keys](https://console.anthropic.com/settings/keys)
-- Apple docs: [`SMAppService`](https://developer.apple.com/documentation/servicemanagement/smappservice) · [`NSPanel`](https://developer.apple.com/documentation/appkit/nspanel) · [`glassEffect(_:in:)`](https://developer.apple.com/documentation/swiftui/view/glasseffect(_:in:)) · [`CGEvent`](https://developer.apple.com/documentation/coregraphics/cgevent) · [Keychain Services](https://developer.apple.com/documentation/security/keychain_services) · [`AXIsProcessTrustedWithOptions`](https://developer.apple.com/documentation/applicationservices/1459186-axisprocesstrustedwithoptions)
+- Apple docs: [`SMAppService`](https://developer.apple.com/documentation/servicemanagement/smappservice) · [`NSPanel`](https://developer.apple.com/documentation/appkit/nspanel) · [`CGEvent`](https://developer.apple.com/documentation/coregraphics/cgevent) · [Keychain Services](https://developer.apple.com/documentation/security/keychain_services) · [`AXIsProcessTrustedWithOptions`](https://developer.apple.com/documentation/applicationservices/1459186-axisprocesstrustedwithoptions)
 
 ## License
+
+The bundled [Urbanist](https://github.com/coreyhu/Urbanist) font is under the [SIL Open Font License 1.1](Resources/Fonts/Urbanist-LICENSE.txt).
 
 Released under the [MIT License](LICENSE). © 2026 Sathish Ramasamy
