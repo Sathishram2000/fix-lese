@@ -60,7 +60,7 @@
   <img src="assets/images/workflow.svg" alt="Workflow in four steps: 1 select text in any Mac app, 2 press Control Option F to open the popup, 3 pick a fix by clicking or pressing 1 to 5, 4 the text is replaced with Claude's rewrite" width="100%">
 </p>
 
-When you press the shortcut, Fix Lese copies your selection, shows the popup next to the cursor without taking focus from your app, sends the text and the chosen mode to the Claude API, then pastes the result over your selection.
+When you press the shortcut, Fix Lese copies your selection, shows the popup in the center of the screen without taking focus from your app, sends the text and the chosen mode to the Claude API, then pastes the result over your selection.
 
 <details>
 <summary><strong>Architecture</strong></summary>

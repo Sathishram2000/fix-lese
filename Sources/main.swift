@@ -528,13 +528,11 @@ struct KeyView: View {
         p.contentView = host
         p.setContentSize(host.fittingSize)
 
-        // Place next to the mouse, kept on screen.
+        // Centre of the screen the mouse is on.
         let mouse = NSEvent.mouseLocation
         let screen = NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main!
         let vf = screen.visibleFrame, size = p.frame.size
-        let x = min(max(mouse.x + 8, vf.minX + 8), vf.maxX - size.width - 8)
-        let y = min(max(mouse.y - size.height - 8, vf.minY + 8), vf.maxY - size.height - 8)
-        p.setFrameOrigin(NSPoint(x: x, y: y))
+        p.setFrameOrigin(NSPoint(x: vf.midX - size.width / 2, y: vf.midY - size.height / 2))
 
         panel = p
         p.makeKeyAndOrderFront(nil)
